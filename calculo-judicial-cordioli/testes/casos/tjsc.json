@@ -1,0 +1,66 @@
+{
+ "pasta_series": "../dados",
+ "foro": "tjsc",
+ "corte": "2026-11-30",
+ "leitura": "trecho_a_trecho",
+ "indice_deducao": "INPC",
+ "ferramenta": "../dados/tjsc_planilha_2026-12_recorte.xlsx",
+ "verbas": [
+  {
+   "nome": "Descontos mensais indevidos",
+   "mensal": {
+    "inicio": "2019-02",
+    "fim": "2020-04",
+    "valor": 187.42,
+    "dia": 5
+   },
+   "inicio_correcao": "parcela",
+   "inicio_juros": "parcela"
+  },
+  {
+   "nome": "Dano material",
+   "parcelas": [
+    {
+     "data": "2019-06-18",
+     "valor": 7350.0
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2021-09-02"
+  },
+  {
+   "nome": "Dano moral",
+   "parcelas": [
+    {
+     "data": "2025-05-20",
+     "valor": 10000
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2019-06-18"
+  }
+ ],
+ "pagamentos": [
+  {
+   "data": "2026-03-12",
+   "valor": 5000,
+   "descricao": "Depósito judicial",
+   "garantia": false
+  }
+ ],
+ "honorarios": {
+  "percentual": 15
+ },
+ "custas": [
+  {
+   "data": "2022-03-14",
+   "valor": 612.35,
+   "descricao": "Custas iniciais"
+  }
+ ],
+ "art523": {
+  "multa": true,
+  "honorarios": true,
+  "vencimento": "2026-03-12"
+ }
+}

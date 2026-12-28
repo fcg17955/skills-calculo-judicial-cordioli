@@ -1,0 +1,40 @@
+{
+ "pasta_series": "../dados",
+ "foro": "tjrs",
+ "corte": "2026-11-30",
+ "leitura": "um_por_cento",
+ "verbas": [
+  {
+   "nome": "Dano material",
+   "parcelas": [
+    {
+     "data": "2019-06-18",
+     "valor": 7350.0
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2021-09-02"
+  },
+  {
+   "nome": "Dano moral",
+   "parcelas": [
+    {
+     "data": "2025-05-20",
+     "valor": 10000
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2019-06-18"
+  }
+ ],
+ "honorarios": {
+  "percentual": 10
+ },
+ "custas": [
+  {
+   "data": "2022-03-14",
+   "valor": 612.35,
+   "descricao": "Custas iniciais"
+  }
+ ]
+}

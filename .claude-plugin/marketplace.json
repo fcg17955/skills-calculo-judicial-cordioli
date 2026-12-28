@@ -1,0 +1,21 @@
+{
+  "name": "skills-calculo-judicial-cordioli",
+  "owner": {
+    "name": "Fernando Cordioli Garcia"
+  },
+  "metadata": {
+    "description": "Skill de atualização de valores judiciais: conta e memorial de cálculo conferíveis (Brasil)",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "calculo-judicial-cordioli",
+      "description": "Atualiza dívida judicial pela ferramenta ou pela norma do tribunal e gera o memorial de cálculo em Word e PDF, com a nota das contas alternativas, testes e provas externas.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./calculo-judicial-cordioli"
+      ]
+    }
+  ]
+}

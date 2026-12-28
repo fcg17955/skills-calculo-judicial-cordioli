@@ -1,0 +1,48 @@
+{
+ "pasta_series": "../dados",
+ "foro": "tjpr",
+ "corte": "2026-11-30",
+ "leitura": "tema1368",
+ "verbas": [
+  {
+   "nome": "Dano material",
+   "parcelas": [
+    {
+     "data": "2019-06-18",
+     "valor": 7350.0
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2021-09-02"
+  },
+  {
+   "nome": "Dano moral",
+   "parcelas": [
+    {
+     "data": "2025-05-20",
+     "valor": 10000
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2019-06-18"
+  }
+ ],
+ "pagamentos": [
+  {
+   "data": "2026-03-12",
+   "valor": 5000,
+   "descricao": "Depósito judicial",
+   "garantia": false
+  }
+ ],
+ "honorarios": {
+  "percentual": 15
+ },
+ "custas": [
+  {
+   "data": "2022-03-14",
+   "valor": 612.35,
+   "descricao": "Custas iniciais"
+  }
+ ]
+}

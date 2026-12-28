@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+# O que uma conta verdadeira produz não vai ao repositório: pode trazer nome, CPF e número de processo.
+caso*.json
+!calculo-judicial-cordioli/exemplo/caso*.json
+resultado.json
+series/
+planilha_do_tribunal.xlsx
+*.docx
+*.pdf

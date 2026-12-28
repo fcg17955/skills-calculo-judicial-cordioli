@@ -1,0 +1,35 @@
+{
+ "pasta_series": "../dados",
+ "foro": "jf_fazenda",
+ "corte": "2026-11-30",
+ "leitura": "manual",
+ "verbas": [
+  {
+   "nome": "Dano material",
+   "parcelas": [
+    {
+     "data": "2019-06-18",
+     "valor": 7350.0
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "2020-02-03"
+  },
+  {
+   "nome": "Diferença posterior à Emenda n.º 113/2021",
+   "parcelas": [
+    {
+     "data": "2023-02-10",
+     "valor": 1980.75
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "parcela"
+  }
+ ],
+ "honorarios": {
+  "percentual": 10
+ },
+ "natureza": "condenacao_em_geral",
+ "requisitorio_expedido": false
+}

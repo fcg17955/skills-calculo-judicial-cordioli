@@ -1,0 +1,40 @@
+{
+ "pasta_series": "../dados_de_mao",
+ "foro": "tjrs",
+ "corte": "2024-06-30",
+ "leitura": "um_por_cento",
+ "verbas": [
+  {
+   "nome": "Parcela de 2022",
+   "parcelas": [
+    {
+     "data": "2022-01-01",
+     "valor": 5000
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "parcela"
+  },
+  {
+   "nome": "Parcela de 2023",
+   "parcelas": [
+    {
+     "data": "2023-01-01",
+     "valor": 5000
+    }
+   ],
+   "inicio_correcao": "parcela",
+   "inicio_juros": "parcela"
+  }
+ ],
+ "pagamentos": [
+  {
+   "data": "2023-06-30",
+   "valor": 6000,
+   "descricao": "Depósito em garantia do juízo",
+   "garantia": true,
+   "entrega": "2023-12-31",
+   "valor_entregue": 6150
+  }
+ ]
+}

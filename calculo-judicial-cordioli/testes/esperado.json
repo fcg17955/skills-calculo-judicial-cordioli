@@ -1,0 +1,489 @@
+{
+ "deposito_em_garantia": {
+  "verbas": {
+   "Parcela de 2022": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 1500.0,
+     "total": 6500.0
+    },
+    "leituras": {
+     "um_por_cento": 6500.0,
+     "um_por_cento_ate_o_corte": 6500.0,
+     "tema1368": 6500.0
+    }
+   },
+   "Parcela de 2023": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 900.0,
+     "total": 5900.0
+    },
+    "leituras": {
+     "um_por_cento": 5900.0,
+     "um_por_cento_ate_o_corte": 5900.0,
+     "tema1368": 5900.0
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 5989.0,
+   "parcela_a_parcela": 5953.0
+  },
+  "deposito_em_garantia": 5824.0,
+  "condenacao": 12400.0,
+  "saldo_condenacao": 5989.0,
+  "subtotal": 5989.0,
+  "total": 5989.0,
+  "totais_por_leitura": {
+   "um_por_cento": 5989.0,
+   "um_por_cento_ate_o_corte": 5989.0,
+   "tema1368": 5989.0
+  }
+ },
+ "imputacao_juros_e_principal": {
+  "verbas": {
+   "Parcela de 2022": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 1500.0,
+     "total": 6500.0
+    },
+    "leituras": {
+     "um_por_cento": 6500.0,
+     "um_por_cento_ate_o_corte": 6500.0,
+     "tema1368": 6500.0
+    }
+   },
+   "Parcela de 2023": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 900.0,
+     "total": 5900.0
+    },
+    "leituras": {
+     "um_por_cento": 5900.0,
+     "um_por_cento_ate_o_corte": 5900.0,
+     "tema1368": 5900.0
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 6148.0,
+   "parcela_a_parcela": 6112.0
+  },
+  "condenacao": 12400.0,
+  "saldo_condenacao": 6148.0,
+  "subtotal": 6148.0,
+  "total": 6148.0,
+  "totais_por_leitura": {
+   "um_por_cento": 6148.0,
+   "um_por_cento_ate_o_corte": 6148.0,
+   "tema1368": 6148.0
+  }
+ },
+ "imputacao_so_juros": {
+  "verbas": {
+   "Parcela de 2022": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 1500.0,
+     "total": 6500.0
+    },
+    "leituras": {
+     "um_por_cento": 6500.0,
+     "um_por_cento_ate_o_corte": 6500.0,
+     "tema1368": 6500.0
+    }
+   },
+   "Parcela de 2023": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5000.0,
+     "juros": 900.0,
+     "total": 5900.0
+    },
+    "leituras": {
+     "um_por_cento": 5900.0,
+     "um_por_cento_ate_o_corte": 5900.0,
+     "tema1368": 5900.0
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 10900.0,
+   "parcela_a_parcela": 10882.0
+  },
+  "condenacao": 12400.0,
+  "saldo_condenacao": 10900.0,
+  "subtotal": 10900.0,
+  "total": 10900.0,
+  "totais_por_leitura": {
+   "um_por_cento": 10900.0,
+   "um_por_cento_ate_o_corte": 10900.0,
+   "tema1368": 10900.0
+  }
+ },
+ "justica_federal_fazenda": {
+  "verbas": {
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 8981.47,
+     "juros": 5504.97,
+     "total": 14486.44
+    },
+    "leituras": {
+     "manual": 14486.44,
+     "selic_mantida": 14210.84,
+     "poupanca_retomada": 14106.57,
+     "ipca_2_ao_ano": 13676.52
+    }
+   },
+   "Diferença posterior à Emenda n.º 113/2021": {
+    "adotada": {
+     "original": 1980.75,
+     "corrigido": 2085.91,
+     "juros": 865.64,
+     "total": 2951.55
+    },
+    "leituras": {
+     "manual": 2951.55,
+     "selic_mantida": 2894.87,
+     "poupanca_retomada": 2863.33,
+     "ipca_2_ao_ano": 2763.78
+    }
+   }
+  },
+  "condenacao": 17437.99,
+  "subtotal": 19181.79,
+  "total": 19181.79,
+  "totais_por_leitura": {
+   "manual": 19181.79,
+   "selic_mantida": 18816.28,
+   "poupanca_retomada": 18666.89,
+   "ipca_2_ao_ano": 18084.33
+  },
+  "honorarios": 1743.8
+ },
+ "justica_federal_privado": {
+  "verbas": {
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 9224.28,
+     "juros": 4754.5,
+     "total": 13978.78
+    },
+    "leituras": {
+     "manual": 13978.78
+    }
+   },
+   "Despesa posterior à lei nova": {
+    "adotada": {
+     "original": 1980.75,
+     "corrigido": 2151.54,
+     "juros": 336.3,
+     "total": 2487.84
+    },
+    "leituras": {
+     "manual": 2487.84
+    }
+   }
+  },
+  "condenacao": 16466.62,
+  "subtotal": 18113.28,
+  "total": 18113.28,
+  "honorarios": 1646.66
+ },
+ "tjpr": {
+  "verbas": {
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 10597.93,
+     "juros": 5521.08,
+     "total": 16119.01
+    },
+    "leituras": {
+     "um_por_cento": 18269.8,
+     "um_por_cento_ate_o_corte": 19227.58,
+     "tema1368": 16119.01,
+     "tema1368_selic_cheia": 16119.01
+    },
+    "contagens": {
+     "meses_cheios": 16119.01,
+     "por_dia": 16094.63
+    }
+   },
+   "Dano moral": {
+    "adotada": {
+     "original": 10000.0,
+     "corrigido": 10629.16,
+     "juros": 4553.59,
+     "total": 15182.75
+    },
+    "leituras": {
+     "um_por_cento": 19272.31,
+     "um_por_cento_ate_o_corte": 20135.17,
+     "tema1368": 15182.75,
+     "tema1368_selic_cheia": 16991.16
+    },
+    "contagens": {
+     "meses_cheios": 15182.75,
+     "por_dia": 15158.61
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 26131.54,
+   "parcela_a_parcela": 26114.44
+  },
+  "condenacao": 31301.76,
+  "saldo_condenacao": 26131.54,
+  "subtotal": 31543.85,
+  "total": 31543.85,
+  "totais_por_leitura": {
+   "um_por_cento": 38720.28,
+   "um_por_cento_ate_o_corte": 40814.01,
+   "tema1368": 31543.85,
+   "tema1368_selic_cheia": 33623.53
+  },
+  "honorarios": 4695.26,
+  "custas": [
+   717.05
+  ]
+ },
+ "tjrs": {
+  "verbas": {
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 10902.68,
+     "juros": 5980.0,
+     "total": 16882.68
+    },
+    "leituras": {
+     "um_por_cento": 16882.68,
+     "um_por_cento_ate_o_corte": 17767.74,
+     "tema1368": 13992.18,
+     "tema1368_selic_cheia": 13992.18
+    }
+   },
+   "Dano moral": {
+    "adotada": {
+     "original": 10000.0,
+     "corrigido": 10612.26,
+     "juros": 8629.42,
+     "total": 19241.68
+    },
+    "leituras": {
+     "um_por_cento": 19241.68,
+     "um_por_cento_ate_o_corte": 20103.17,
+     "tema1368": 14796.67,
+     "tema1368_selic_cheia": 16964.15
+    }
+   }
+  },
+  "condenacao": 36124.36,
+  "subtotal": 40493.72,
+  "total": 40493.72,
+  "totais_por_leitura": {
+   "um_por_cento": 40493.72,
+   "um_por_cento_ate_o_corte": 42414.92,
+   "tema1368": 32424.66,
+   "tema1368_selic_cheia": 34808.88
+  },
+  "honorarios": 3612.44,
+  "custas": [
+   756.92
+  ]
+ },
+ "tjsc": {
+  "verbas": {
+   "Descontos mensais indevidos": {
+    "adotada": {
+     "original": 2811.3,
+     "corrigido": 3121.2,
+     "juros": 1832.06,
+     "total": 4953.26
+    },
+    "leituras": {
+     "trecho_a_trecho": 4953.26,
+     "selic_deduzida": 5794.45,
+     "selic_integral": 4953.26,
+     "um_por_cento": 7433.39,
+     "um_por_cento_ate_o_corte": 7770.93
+    }
+   },
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 9303.63,
+     "juros": 4845.44,
+     "total": 14149.07
+    },
+    "leituras": {
+     "trecho_a_trecho": 14149.07,
+     "selic_deduzida": 14993.18,
+     "selic_integral": 14149.07,
+     "um_por_cento": 16903.34,
+     "um_por_cento_ate_o_corte": 17789.68
+    }
+   },
+   "Dano moral": {
+    "adotada": {
+     "original": 10000.0,
+     "corrigido": 10611.37,
+     "juros": 4270.49,
+     "total": 14881.86
+    },
+    "leituras": {
+     "trecho_a_trecho": 14881.86,
+     "selic_deduzida": 14881.86,
+     "selic_integral": 16961.05,
+     "um_por_cento": 19236.51,
+     "um_por_cento_ate_o_corte": 20097.93
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 28831.46,
+   "parcela_a_parcela": 28769.05
+  },
+  "condenacao": 33984.19,
+  "saldo_condenacao": 28831.46,
+  "subtotal": 34678.52,
+  "multa523": 3467.85,
+  "honorarios523": 3467.85,
+  "total": 41614.22,
+  "totais_por_leitura": {
+   "trecho_a_trecho": 41614.22,
+   "selic_deduzida": 43939.99,
+   "selic_integral": 44483.51,
+   "um_por_cento": 54847.15,
+   "um_por_cento_ate_o_corte": 57724.87
+  },
+  "honorarios": 5097.63,
+  "custas": [
+   749.43
+  ]
+ },
+ "tjsp": {
+  "verbas": {
+   "Descontos mensais indevidos": {
+    "adotada": {
+     "original": 2811.3,
+     "corrigido": 4154.78,
+     "juros": 1572.1,
+     "total": 5726.88
+    },
+    "leituras": {
+     "cc02": 6430.89,
+     "um_por_cento_ate_o_corte": 6769.53,
+     "selic_menos_correcao": 5726.88,
+     "selic_linearizada": 5145.44
+    }
+   },
+   "Dano material": {
+    "adotada": {
+     "original": 7350.0,
+     "corrigido": 10905.19,
+     "juros": 4126.33,
+     "total": 15031.52
+    },
+    "leituras": {
+     "cc02": 16879.34,
+     "um_por_cento_ate_o_corte": 17768.19,
+     "selic_menos_correcao": 15031.52,
+     "selic_linearizada": 13505.39
+    }
+   },
+   "Dano moral": {
+    "adotada": {
+     "original": 10000.0,
+     "corrigido": 10616.39,
+     "juros": 4413.11,
+     "total": 15029.5
+    },
+    "leituras": {
+     "cc02": 19242.14,
+     "um_por_cento_ate_o_corte": 20107.45,
+     "selic_menos_correcao": 15029.5,
+     "selic_linearizada": 14761.13
+    }
+   }
+  },
+  "condenacao": 35787.9,
+  "subtotal": 41910.32,
+  "total": 41910.32,
+  "totais_por_leitura": {
+   "cc02": 49689.46,
+   "um_por_cento_ate_o_corte": 52096.18,
+   "selic_menos_correcao": 41910.32,
+   "selic_linearizada": 39177.98
+  },
+  "honorarios": 5368.19,
+  "custas": [
+   754.23
+  ]
+ },
+ "trabalho": {
+  "verbas": {
+   "Verbas rescisórias": {
+    "adotada": {
+     "original": 9680.15,
+     "corrigido": 11569.03,
+     "juros": 5957.94,
+     "total": 17526.97
+    },
+    "leituras": {
+     "padrao": 17526.97,
+     "selic_composta": 18191.32,
+     "selic_menos_ipca": 17524.74,
+     "trd_composta": 17526.97,
+     "titulo_tr_1": 16995.2,
+     "titulo_ipcae_1": 22202.21
+    }
+   },
+   "Dano moral": {
+    "adotada": {
+     "original": 5000.0,
+     "corrigido": 5551.03,
+     "juros": 2904.22,
+     "total": 8455.25
+    },
+    "leituras": {
+     "padrao": 8455.25,
+     "selic_composta": 8789.62,
+     "selic_menos_ipca": 8454.18,
+     "trd_composta": 8455.25,
+     "titulo_tr_1": 8849.83,
+     "titulo_ipcae_1": 10841.26
+    }
+   }
+  },
+  "imputacao": {
+   "art354": 21748.35,
+   "parcela_a_parcela": 21700.93
+  },
+  "condenacao": 25982.22,
+  "saldo_condenacao": 21748.35,
+  "subtotal": 24346.57,
+  "total": 24346.57,
+  "totais_por_leitura": {
+   "padrao": 24346.57,
+   "selic_composta": 25445.17,
+   "selic_menos_ipca": 24342.94,
+   "trd_composta": 24346.57,
+   "titulo_tr_1": 24313.65,
+   "titulo_ipcae_1": 32114.52
+  },
+  "honorarios": 2598.22
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "pasta_series": "../dados",
+ "foro": "trabalho",
+ "corte": "2026-11-30",
+ "leitura": "padrao",
+ "ajuizamento": "2021-08-17",
+ "verbas": [
+  {
+   "nome": "Verbas rescisórias",
+   "parcelas": [
+    {
+     "data": "2020-03-10",
+     "valor": 8420.15
+    },
+    {
+     "data": "2022-06-01",
+     "valor": 1260.0
+    }
+   ]
+  },
+  {
+   "nome": "Dano moral",
+   "parcelas": [
+    {
+     "data": "2021-08-17",
+     "valor": 5000
+    }
+   ]
+  }
+ ],
+ "honorarios": {
+  "percentual": 10
+ },
+ "pagamentos": [
+  {
+   "data": "2025-06-20",
+   "valor": 4000,
+   "descricao": "Pagamento parcial",
+   "garantia": false
+  }
+ ]
+}

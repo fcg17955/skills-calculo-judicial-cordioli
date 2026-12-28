@@ -1,0 +1,62 @@
+{
+ "prazo_dias": 183,
+ "todos": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "a definição da taxa legal (Lei n.º 14.905/2024, Resolução CMN n.º 5.171/2024 e série 29543 do Banco Central)",
+   "a modulação ou a revisão do Tema 1.368 do STJ, transitado em julgado em 12/11/2025 sem modulação",
+   "a revisão do Tema 677 do STJ, sobre o depósito em garantia, transitado em julgado em 05/08/2026 sem modulação"
+  ]
+ },
+ "tjsc": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "o leiaute e as observações da planilha da Contadoria, que muda todo mês",
+   "ato da Corregedoria sobre o Tema 1.368 do STJ"
+  ]
+ },
+ "tjsp": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "o padrão de juros da planilha, que é de 12% ao ano até 29/08/2024",
+   "o índice da Tabela Prática desde setembro de 2024 e o art. 945-A das Normas de Serviço"
+  ]
+ },
+ "tjpr": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "norma da Corregedoria que fixe o índice, inexistente em 26/12/2026",
+   "a divergência entre as câmaras sobre a média do INPC e do IGP-DI ao lado da Selic",
+   "conta de contadoria posterior a 30/08/2024, que mostre como ela conta o mês em que o índice muda"
+  ]
+ },
+ "tjrs": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "o art. 512 da Consolidação Normativa Judicial, que ainda manda usar o IGP-M, ao lado do IPCA do art. 507",
+   "a volta da Ferramenta de Cálculo, em manutenção em 26/12/2026"
+  ]
+ },
+ "jf_civil": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "edição do Manual de Cálculos posterior à de dezembro de 2026"
+  ]
+ },
+ "jf_fazenda": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "edição do Manual de Cálculos posterior à de dezembro de 2026",
+   "o julgamento do Tema 1.484 do STF, de que depende o índice posterior a agosto de 2025, e a Emenda Constitucional n.º 136/2025",
+   "a orientação do STJ que afasta o art. 354 do Código Civil das dívidas da Fazenda Pública"
+  ]
+ },
+ "trabalho": {
+  "lida_em": "2026-12-26",
+  "vigiar": [
+   "a versão do PJe-Calc, que era a 2.16.0 em 26/12/2026, e a série que ela usa para a taxa legal",
+   "ato do CSJT que adapte a Resolução n.º 380/2024 à Lei n.º 14.905/2024",
+   "a exigência do tribunal regional do caso e o despacho que abriu o prazo"
+  ]
+ }
+}
