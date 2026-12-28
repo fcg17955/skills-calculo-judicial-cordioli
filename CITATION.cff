@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Se usar ou adaptar este material, cite-o com os dados abaixo."
 type: software
 title: "Atualização de valores judiciais: conta e memorial de cálculo conferíveis"
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-28
 license: CC-BY-4.0
 repository-code: "https://github.com/fcg17955/skills-calculo-judicial-cordioli"

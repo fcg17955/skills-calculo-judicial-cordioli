@@ -26,6 +26,11 @@ for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 FALTA = "[COMPLETAR]"
+def letra(q):
+    """Alínea da ressalva: a, b, ..., z, aa, ab."""
+    return (letra(q // 26 - 1) if q > 25 else "") + chr(97 + q % 26)
+
+
 FONTES = ("EB Garamond", "Garamond", "Liberation Serif", "Times New Roman")      # usa-se a primeira que estiver instalada; EB Garamond é livre: https://fonts.google.com/specimen/EB+Garamond
 
 
@@ -144,7 +149,7 @@ def instalada(fonte):
 def para_pdf(docx):
     """Converte o .docx em PDF pelo Word (Windows) ou pelo LibreOffice. Devolve o caminho do PDF ou None."""
     import tempfile
-    docx = os.path.abspath(docx); pdf = docx[:-5] + ".pdf"
+    docx = os.path.abspath(docx); pdf = os.path.splitext(docx)[0] + ".pdf"
     if os.path.exists(pdf):
         os.remove(pdf)
     if sys.platform == "win32":
@@ -160,11 +165,12 @@ def para_pdf(docx):
     for c in (os.path.join(os.environ.get("ProgramFiles", ""), "LibreOffice", "program", "soffice.exe"), "/usr/bin/soffice", "/Applications/LibreOffice.app/Contents/MacOS/soffice"):
         lo = lo or (c if os.path.exists(c) else None)
     if lo:
-        perfil = "file:///" + tempfile.mkdtemp(prefix="lo_perfil_").replace("\\", "/").lstrip("/")
+        pasta = tempfile.mkdtemp(prefix="lo_perfil_")
         try:
-            subprocess.run([lo, "-env:UserInstallation=" + perfil, "--headless", "--convert-to", "pdf", "--outdir", os.path.dirname(docx), docx], capture_output=True, timeout=240)
+            subprocess.run([lo, "-env:UserInstallation=file:///" + pasta.replace("\\", "/").lstrip("/"), "--headless", "--convert-to", "pdf", "--outdir", os.path.dirname(docx), docx], capture_output=True, timeout=240)
         except Exception:
             pass
+        shutil.rmtree(pasta, ignore_errors=True)
     return pdf if os.path.exists(pdf) else None
 
 
@@ -348,6 +354,13 @@ def main():
     faltam = [k for k in obrig if not m.get(k)]
     if faltam:
         print('RECUSADO: faltam em "memorial": ' + ", ".join(faltam), file=sys.stderr); sys.exit(2)
+    for k in ("credor", "devedor", "patrono"):
+        if not isinstance(m[k], dict) or not m[k].get("nome") or (k == "patrono" and not m[k].get("oab")):
+            print(f'RECUSADO: "{k}", em "memorial", é um objeto com "nome"' + (' e "oab"' if k == "patrono" else ' e "documento"'), file=sys.stderr); sys.exit(2)
+    try:
+        dt.date.fromisoformat(str(m["data"]))
+    except ValueError:
+        print(f'RECUSADO: a data do memorial, {m["data"]}, não existe no calendário ou não está na forma AAAA-MM-DD', file=sys.stderr); sys.exit(2)
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(m["data"])) or m["data"] < cfg["corte"]:
         print(f'RECUSADO: a data do memorial, {m["data"]}, tem de vir na forma AAAA-MM-DD e não pode ser anterior ao corte, {cfg["corte"]}', file=sys.stderr); sys.exit(2)
     F = dict(FORO[cfg["foro"]]); foro = cfg["foro"]
@@ -600,7 +613,7 @@ def main():
         rs.append("As custas e despesas processuais não estão nesta conta.")
     rs.append("Este memorial instrui o pedido e não substitui a conta que o juízo vier a determinar.")
     for q, t in enumerate(rs):
-        D.par(f"{chr(97 + q)}) {t}", recuo=0, esq=0.8, depois=3)
+        D.par(f"{letra(q)}) {t}", recuo=0, esq=0.8, depois=3)
     D.tit(f"{n} CONCLUSÃO"); n += 1
     D.par(f"Pelos critérios do título [[titulo]], o crédito de {m['credor']['nome']} contra {m['devedor']['nome']} soma, em {corte}, **R$ {brl(res['total'])}**, conforme a Tabela 1.")
     D.tit(f"{n} TERMO DE ENCERRAMENTO")

@@ -1,6 +1,6 @@
 # Atualização de valores judiciais: conta e memorial de cálculo conferíveis
 
-Esta skill é uma pasta de instruções e programas que ensina um assistente de inteligência artificial, como o Claude, a atualizar dívida judicial, a gerar o memorial de cálculo em Word e PDF e a conferir o documento pronto. Segue o formato aberto Agent Skills (https://agentskills.io/specification), de modo que serve ao Claude e aos demais assistentes que adotam o formato. Versão 1.0.0.
+Esta skill é uma pasta de instruções e programas que ensina um assistente de inteligência artificial, como o Claude, a atualizar dívida judicial, a gerar o memorial de cálculo em Word e PDF e a conferir o documento pronto. Segue o formato aberto Agent Skills (https://agentskills.io/specification), de modo que serve ao Claude e aos demais assistentes que adotam o formato. Versão 1.0.1.
 
 ## Aviso de responsabilidade
 
@@ -42,7 +42,7 @@ A skill parte do título executivo, e não da tabela: o critério que a sentenç
 - **TJPR.** A correção em meses cheios, que é o padrão do programa, repete no centavo uma conta de contadoria judicial transcrita em acórdão (R$ 8.099,47 sobre R$ 5.670,00, em seis anos), ao passo que a contagem por dia, que o programa também oferece, dá 0,05% a mais nesse caso.
 - **TJRS.** A contagem por dia repete no centavo três contas que a Desembargadora Maria Isabel de Azevedo Souza fez na ferramenta do tribunal e transcreveu em processos de 2020 e 2021, ao passo que outras duas contas dela não coincidiram com nenhum dos cinco índices testados, sem que as decisões digam qual foi usado. A ferramenta estava em manutenção em 26/12/2026, e essas contas, como a do TJPR, são anteriores à Lei n.º 14.905/2024.
 - **Pagamentos e depósito.** Nenhum dos nove acórdãos do STJ sobre o art. 354 do Código Civil, lidos inteiros, decide se os juros de todas as parcelas vêm antes do principal da primeira, de modo que a nota ao patrono mostra as duas contas. Do Tema 677 foram lidos inteiros o acórdão, que negou a modulação dos efeitos, e os quatro acórdãos de embargos de declaração.
-- **Revisão adversária.** Cada defeito que a revisão adversária achou antes da publicação, ao tentar fazer o programa errar, foi corrigido e virou teste permanente, descrito em `testes/LEIA.md`. No fim, seiscentas contas sorteadas em cinco foros, refeitas por programa escrito à parte, coincidiram com diferença de até dois centavos, salvo as dezoito que o programa recusa.
+- **Revisão adversária.** Cada defeito que a revisão adversária achou antes da publicação, ao tentar fazer o programa errar, foi corrigido e virou teste permanente, descrito em `testes/LEIA.md`. No fim, seiscentas contas sorteadas em cinco foros, refeitas por programa escrito à parte, coincidiram com diferença de até dois centavos, salvo as dezoito que o programa recusa. A auditoria externa da versão 1.0.0, feita depois da publicação, levou às correções e aos avisos da versão 1.0.1, listados em `CHANGELOG.md`.
 
 Cada ficha traz a data em que a norma foi lida e a lista do que pode mudar. Passados seis meses da leitura, o programa avisa que a norma tem de ser relida antes de a conta ser usada.
 

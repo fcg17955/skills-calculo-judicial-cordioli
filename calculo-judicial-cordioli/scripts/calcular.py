@@ -100,6 +100,8 @@ CONTAGENS = {
     "por_dia": "índice na proporção dos dias no primeiro e no último mês"}
 T1368 = ("tema1368", "tema1368_selic_cheia")
 CONTAGEM_PR = "meses_cheios"
+DIAS_SP = False             # TJSP: True conta também os dias que a planilha do tribunal deixa de fora (só para o aviso)
+SELIC_NA_BASE = False       # trabalho: True põe a Selic da fase judicial na base da taxa legal (só para o aviso)
 avisos, graves = [], []
 
 
@@ -183,7 +185,7 @@ class Series:
             if not os.path.isfile(arq):
                 os.makedirs(self.pasta, exist_ok=True)
                 url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{cod}/dados?formato=json"
-                blocos = [(1999, 2008), (2009, 2018), (2019, dt.date.today().year)] if cod == "432" else [None]
+                blocos = [(a, a + 9) for a in range(1999, dt.date.today().year + 1, 10)] if cod == "432" else [None]        # série diária: o Banco Central entrega dez anos por vez
                 d = []
                 for bl in blocos:
                     u = url + (f"&dataInicial=01/01/{bl[0]}&dataFinal=31/12/{bl[1]}" if bl else "")
@@ -195,7 +197,11 @@ class Series:
                     else:
                         e = erro
                         recusar(f"série {cod} ({SERIES[cod]}) não baixou de {u}: {e}. Sem acesso ao Banco Central, abra esse endereço em computador com internet, salve a resposta como serie_{cod}.json em {self.pasta} e rode de novo")
-                json.dump(d, open(arq, "w"))
+                if not d or not all(isinstance(i, dict) and "data" in i and "valor" in i for i in d):
+                    recusar(f"série {cod} ({SERIES[cod]}): a resposta do Banco Central não veio na forma esperada; rode de novo mais tarde")
+                with open(arq + ".parcial", "w", encoding="utf-8") as g:        # só vira a série depois de gravada inteira
+                    json.dump(d, g)
+                os.replace(arq + ".parcial", arq)
             d = json.load(open(arq, encoding="utf-8-sig"))
             if cod == "432":
                 d = [i for i in d if i["data"].startswith("01/")]
@@ -413,8 +419,12 @@ def conta_tjsp(pl, leit, c0, j0, corte):
     else:
         base = j
     def resto(d):
+        # a célula R40 da planilha dá zero antes de 30/08/2024: ficam sem juros os dias que faltavam no mês do começo deles
         n = calendar.monthrange(d.year, d.month)[1]
         return (n - d.day + 1) / n * pl.v("mes", d) if d >= B else 0.0
+    if DIAS_SP and j < B <= corte:
+        d = B if leit == "cc02" else j; n = calendar.monthrange(d.year, d.month)[1]
+        p += (n - d.day + 1) / n * pl.t["mes"].get(ym(d), 0.0)
     p += max(resto(j) - resto(corte) + pl.v("ac", corte) - pl.v("ac", base), 0.0)
     return f, p
 
@@ -550,7 +560,11 @@ def conta_trabalho(se, leit, d, aj, corte):
     ini = max(d, aj)                                # fase judicial
     fim2 = min(corte, B - UM)
     if ini <= fim2:
-        p += (se.rata("4390", ini, fim2) - 1) * 100 if leit == "selic_composta" else se.srata("4390", ini, fim2)
+        s = (se.rata("4390", ini, fim2) - 1) * 100 if leit == "selic_composta" else se.srata("4390", ini, fim2)
+        if SELIC_NA_BASE and corte >= B:            # a Selic vira correção, e os juros pela TR ficam no valor que tinham
+            f *= 1 + s / 100; p /= 1 + s / 100
+        else:
+            p += s
     ini3 = max(ini, B)
     if ini3 <= corte:
         f *= se.rata("433", ini3, corte)
@@ -671,9 +685,9 @@ def pagamentos_do_caso(cfg):
         if not isinstance(p.get("garantia"), bool):
             recusar(f'pagamento de {br(d)} ("{desc}"): falta dizer em "garantia" se foi depósito em garantia do juízo ou veio de penhora (true) ou se foi feito para pagar, com o dinheiro à disposição do credor (false); a resposta está na petição ou no recibo e muda a conta (Tema 677 do STJ)')
         if not p.get("garantia"):
-            efetivos.append((d, v, desc)); no_deposito.append((d, v, desc)); continue
+            efetivos.append((d, v, desc, False)); no_deposito.append((d, v, desc, False)); continue
         ha = True
-        no_deposito.append((d, v, desc))
+        no_deposito.append((d, v, desc, True))
         if not p.get("entrega"):
             avisar(f"o depósito de {br(d)}, feito em garantia do juízo ou por penhora, ainda não foi entregue ao credor e por isso não abate a dívida nesta conta: os encargos da mora correm até a entrega, quando se deduz do devido o saldo da conta judicial (Tema 677 do STJ)")
             continue
@@ -682,13 +696,13 @@ def pagamentos_do_caso(cfg):
             recusar(f"depósito de {br(d)}: a entrega ao credor ({br(e)}) não pode ser anterior ao depósito")
         if p.get("valor_entregue") is None:
             recusar(f'depósito de {br(d)}, entregue ao credor em {br(e)}: falta em "valor_entregue" o saldo da conta judicial levantado, que está no alvará ou no extrato; sem ele, não há saldo da dívida a apresentar (Tema 677 do STJ)')
-        efetivos.append((e, positivo(p["valor_entregue"], f"valor entregue em {br(e)}"), f"{desc} (depósito de {br(d)}, entregue ao credor em {br(e)})"))
+        efetivos.append((e, positivo(p["valor_entregue"], f"valor entregue em {br(e)}"), f"{desc} (depósito de {br(d)}, entregue ao credor em {br(e)})", True))
     return sorted(efetivos, key=lambda x: x[0]), sorted(no_deposito, key=lambda x: x[0]), ha
 
 
 def capitaliza(leit, pagos, aj):
     """Leituras trabalhistas com capitalização: não há conta de pagamento feito enquanto os juros se capitalizam."""
-    return any(leit == "trd_composta" and d < aj or leit == "selic_composta" and aj <= d < B for d, _, _ in pagos)
+    return any(leit == "trd_composta" and d < aj or leit == "selic_composta" and aj <= d < B for d, *_ in pagos)
 
 
 def corrige_custas(ct, foro, d, ate, leit="manual"):
@@ -740,7 +754,7 @@ def imputar(ct, foro, cfg, pagos, corte, modo, prazo=None):
         return vc, vc * (p - a["p"]) / 100, a["res"] * f / a["f"], f, p
 
     hist = []
-    for d, valor, desc in pagos:
+    for d, valor, desc, garantia in pagos:
         falta = valor
         if foro == "tjsc" and d > ct.pl.ultima:
             recusar("pagamento depois do último índice da planilha")
@@ -766,7 +780,7 @@ def imputar(ct, foro, cfg, pagos, corte, modo, prazo=None):
         for a, (vc, ju, re_, f, p), q, r in zip(vencidas, est, qs, rs):
             if q + r > 0:                           # parcela que o pagamento não alcançou segue como estava
                 a.update(v=vc - r, res=ju + re_ - q, f=f, p=p, desde=seg)
-        hist.append({"data": d.isoformat(), "valor": valor, "descricao": desc, "devido_na_data": round(devido, 2),
+        hist.append({"data": d.isoformat(), "valor": valor, "descricao": desc, "garantia": garantia, "devido_na_data": round(devido, 2),
                      "juros": round(sum(qs), 2), "principal": round(round(valor - max(falta, 0.0), 2) - round(sum(qs), 2), 2), "saldo": round(max(devido - valor, 0), 2)})
         # o que passa da condenação abate as custas e, depois, os honorários de sucumbência, como estavam na data do pagamento
         sobra, ac = falta, {"custas": 0.0, "honorarios": 0.0}
@@ -844,6 +858,8 @@ def conferir_campos(cfg):
             recusar(f'verba "{v["nome"]}": tem de trazer "parcelas" ou "mensal", e só um dos dois')
         if "mensal" in v:
             ver(v["mensal"], "mensal", f'{v["nome"]}, mensal', ("inicio", "fim", "valor"))
+            if any(str(v["mensal"][k]) < "1950" for k in ("inicio", "fim")):
+                recusar(f'{v["nome"]}, mensal: o ano de "inicio" ou de "fim" parece erro de digitação')
             if not all(re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(v["mensal"][k])) for k in ("inicio", "fim")) or v["mensal"]["inicio"] > v["mensal"]["fim"]:
                 recusar(f'{v["nome"]}, mensal: "inicio" e "fim" escrevem-se AAAA-MM, nessa ordem')
         for p in lista(v.get("parcelas", []), f'{v["nome"]}, parcelas'):
@@ -853,10 +869,10 @@ def conferir_campos(cfg):
     if cfg.get("memorial") is not None and not isinstance(cfg["memorial"], dict):
         recusar("memorial: tem de ser um objeto, entre chaves")
     for k in ("pagamentos", "custas"):
-        for p in lista(cfg.get(k) or [], k):
+        for p in lista(cfg[k] if cfg.get(k) is not None else [], k):
             ver(p, k, k, ("data", "valor"))
     for k in ("honorarios", "art523"):
-        if cfg.get(k):
+        if cfg.get(k) is not None:
             ver(cfg[k], k, k, ("percentual",) if k == "honorarios" else ())
     so = {"indice_deducao": ("tjsc",), "indice_isolado": ("tjsc",), "indice_ate_2024": ("tjrs", "tjpr"), "contagem": ("tjpr",), "ferramenta": ("tjsc", "tjsp"), "ajuizamento": ("trabalho",),
           "natureza": ("jf_fazenda",), "requisitorio_expedido": ("jf_fazenda",)}
@@ -868,11 +884,13 @@ def conferir_campos(cfg):
     for v in cfg["verbas"]:
         if v.get("encargos_antes_do_vencimento") is not None and "mensal" not in v and len(v["parcelas"]) == 1:
             recusar(f'{v["nome"]}: "encargos_antes_do_vencimento" só serve a verba de várias parcelas; na de uma só, a data escrita em "inicio_juros" ou "inicio_correcao" já decide')
-        if "mensal" in v and not (isinstance(v["mensal"].get("dia", 1), int) and 1 <= v["mensal"].get("dia", 1) <= 31):
+        if "mensal" in v and not (type(v["mensal"].get("dia", 1)) is int and 1 <= v["mensal"].get("dia", 1) <= 31):
             recusar(f'{v["nome"]}, mensal: "dia" vai de 1 a 31')
     for p in cfg.get("pagamentos") or []:
         if not p.get("garantia") and (p.get("entrega") or p.get("valor_entregue") is not None):
             recusar(f'pagamento de {p["data"]}: "entrega" e "valor_entregue" só cabem no depósito em garantia; ou "garantia" é true, ou esses campos saem')
+        if p.get("garantia") and not p.get("entrega") and p.get("valor_entregue") is not None:
+            recusar(f'depósito de {p["data"]}: há "valor_entregue" sem a data em "entrega"; ou o dinheiro foi entregue ao credor, e a data está no alvará, ou o campo sai')
         positivo(p["valor"], f"pagamento de {p['data']}")
     for q in cfg.get("custas") or []:
         positivo(q["valor"], f"custas de {q['data']}")
@@ -975,8 +993,12 @@ def main():
     if indice_fecho and ym(corte) not in ct.se.tab("433"):
         recusar(f"o IPCA de {corte.month:02d}/{corte.year} não está publicado: o corte tem de ser o último mês com índice fechado")
     pagos, pagos_no_deposito, ha_garantia = pagamentos_do_caso(cfg)
-    if any(d > corte for d, _, _ in pagos + pagos_no_deposito):
+    if any(d > corte for d, *_ in pagos + pagos_no_deposito):
         recusar("há pagamento, depósito ou entrega ao credor posterior ao corte")
+    primeira = min([d for v in cfg["verbas"] for d, _ in parcelas(v)] + [data(q["data"], "custas") for q in cfg.get("custas") or []])
+    for d, *_ in pagos:
+        if d < primeira:
+            recusar(f"pagamento de {br(d)}: é anterior a toda a dívida de caso.json, que começa em {br(primeira)}, e não há em que o abater. Se foi adiantamento de verba arbitrada ou majorada depois, o título ou o acordo diz como se desconta, e a parcela escreve-se já líquida dele, com a explicação na síntese; se a data da parcela está errada, corrige-se")
     vig = vigencia(foro, hoje)
     adotadas = {v.get("leitura", cfg["leitura"]) for v in cfg.get("verbas", [])}
     if any(capitaliza(k, pagos, ct.aj) for k in adotadas):
@@ -1029,7 +1051,7 @@ def main():
     res["condenacao"] = soma
     prazo = data(cfg["art523"]["vencimento"], "art523, vencimento") if (cfg.get("art523") or {}).get("vencimento") else None
     if pagos:
-        if len({ym(d) for d, _, _ in pagos}) != len(pagos):
+        if len({ym(d) for d, *_ in pagos}) != len(pagos):
             avisar("há mais de um pagamento no mesmo mês; conferir a ordem da imputação")
         hist, saldo, linhas_saldo, restos = imputar(ct, foro, cfg, pagos, corte, modo, prazo)
         res["pagamentos"] = hist
@@ -1082,7 +1104,10 @@ def main():
         fora = min(fora_prazo(restos, corrigidas), res["subtotal"])
         base523 = round(base523 - fora + depois, 2)
         res["art523"] = {"vencimento": venc.isoformat(), "pago_depois": depois, "base": base523, "vencido_depois": fora,
-                         "pago_no_prazo": round(sum(h["aproveitado"] for h in res.get("pagamentos", []) if h["data"] <= venc.isoformat()), 2)}
+                         "pago_no_prazo": round(sum(h["na_base_523"] for h in res.get("pagamentos", []) if h["data"] <= venc.isoformat()), 2)}
+        desviado = round(sum(h["aproveitado"] - h["na_base_523"] for h in res.get("pagamentos", []) if h["data"] <= venc.isoformat()), 2)
+        if desviado > 0.005:
+            avisar(f"R$ {brl(desviado)} pagos dentro do prazo do art. 523 abateram dívida que a intimação para pagar não alcançou, porque o pagamento vai primeiro à que venceu antes (art. 355 do Código Civil), e por isso não reduziram a base da multa e dos honorários; se o devedor indicou que pagava a dívida intimada (art. 352), a base é menor, e a conta se refaz")
         if fora:
             avisar(f"R$ {brl(fora)} do crédito correspondem a parcelas ou custas posteriores ao prazo do art. 523, ou a verba que caso.json diz não alcançada pela intimação, e ficaram fora da base da multa e dos honorários, porque a intimação para pagar não as alcançava; se houve nova intimação para elas, a conta desses encargos se faz à parte")
         if depois:
@@ -1100,10 +1125,11 @@ def main():
     if ab523:
         res["art523"]["abatido"] = ab523; devido = round(devido - ab523, 2)
     if sobra - ab523 > 0.005:
-        avisar(f"os pagamentos superam em R$ {brl(sobra - ab523)} tudo o que se devia na data deles: o excesso não se atualiza como dívida, e o credor pode ter de o devolver", True)
+        avisar(f"os pagamentos superam em R$ {brl(sobra - ab523)} tudo o que se devia na data deles: o excesso não se atualiza como dívida, e o credor pode ter de o devolver"
+               + ("; há parcela vencida depois de um desses pagamentos, e o excesso não foi abatido dela: conferir se o título ou o acordo manda descontá-lo" if any(h["sobra"] > 0.005 and h["data"] < d.isoformat() for h in res["pagamentos"] for v in cfg["verbas"] for d, _ in parcelas(v)) else ""), True)
     res["total"] = devido
     if res.get("art523"):
-        gar = round(sum(h["na_base_523"] for h in res.get("pagamentos", []) if h["data"] <= res["art523"]["vencimento"] and "entregue ao credor em" in h["descricao"]), 2)
+        gar = round(sum(h["na_base_523"] for h in res.get("pagamentos", []) if h["data"] <= res["art523"]["vencimento"] and h["garantia"]), 2)
         mais = round(round(gar * 0.1, 2) * (bool(a523.get("multa")) + bool(a523.get("honorarios"))), 2)
         if mais:
             avisar(f"R$ {brl(gar)} de depósito em garantia foram entregues ao credor dentro do prazo do art. 523, e a conta os tratou como pagamento no prazo, que reduz a multa e os honorários (art. 523, § 2º); se a entrega não foi pagamento voluntário e o juízo mantiver os encargos sobre esse valor, o total sobe R$ {brl(mais)}, para R$ {brl(devido + mais)}: conferir a decisão que tratou do depósito")
@@ -1148,6 +1174,30 @@ def main():
         t = round(sum(round(sum(ct(cfg["leitura"], valor, d, d, corte)[:2]), 2) for v in cfg["verbas"] for d, valor in parcelas(v)), 2)
         final = total_com(base=t); ct.aj = guarda
         avisar(f"a ação foi ajuizada em {br(ct.aj)}, depois da Lei n.º 14.905/2024: a conta mantém o IPCA-E e os juros pela TR até a véspera do ajuizamento, como manda a ADC 58 para a fase anterior a ele; se o juízo aplicar o IPCA e a taxa legal já desde 30/08/2024, o total passa de R$ {brl(res['total'])} para R$ {brl(final)}, e nenhuma das fontes lidas decide entre as duas contas")
+    pares = [(v.get("leitura", cfg["leitura"]), valor, d, *marcos(foro, v, d)) for v in cfg["verbas"] for d, valor in parcelas(v)]
+    def outra_conta():
+        t = round(sum(round(sum(ct(k, valor, c, j, corte)[:2]), 2) for k, valor, _, c, j in pares), 2)
+        return t, total_com(base=t)
+    if foro == "tjsp" and corte >= B:
+        global DIAS_SP
+        DIAS_SP = True; t, final = outra_conta(); DIAS_SP = False
+        if t - soma > 0.004:
+            avisar("a planilha do TJSP deixa dias sem juros quando eles começam antes de 30/08/2024 (célula R40 da aba de cálculo): no padrão do tribunal, os dias 30 e 31 de agosto de 2024, e, na Selic menos correção, o resto do mês em que os juros começam. "
+                   f"O programa repete o número da planilha; contados esses dias, a condenação, antes dos pagamentos, passaria de R$ {brl(soma)} para R$ {brl(t)}, e o total do crédito, de R$ {brl(res['total'])} para R$ {brl(final)}, diferença que o credor pode pedir, com a explicação na petição")
+    if foro == "trabalho" and ct.aj < B <= corte and not cfg["leitura"].startswith("titulo_"):
+        global SELIC_NA_BASE
+        SELIC_NA_BASE = True; t, final = outra_conta(); SELIC_NA_BASE = False
+        avisar(f"os juros, desde 30/08/2024, incidem sobre o valor corrigido sem a Selic da fase judicial, que esta conta trata como juros; como o Supremo Tribunal Federal diz que essa Selic vale por correção e juros, pode haver quem a ponha na base, e o total do crédito passaria de R$ {brl(res['total'])} para R$ {brl(final)}. Nenhuma fonte lida decide o ponto, e não se comparou relatório do PJe-Calc posterior a agosto de 2024: conferir no relatório do sistema sobre que base ele calcula esses juros")
+    if foro == "trabalho" and cfg["leitura"] == "selic_menos_ipca":
+        neg = [k for k in faixa(max(ym(B), ym(ct.aj)), ym(corte)) if ct.se.v("433", k) < 0]
+        if neg:
+            avisar("nesta leitura, o mês de IPCA negativo rende juros acima da Selic, porque a subtração literal (Selic menos IPCA) soma a deflação, que a correção já descontou: " + ", ".join(f"{m:02d}/{a}" for a, m in neg) + ". O devedor pode pedir que a deflação conte como zero na subtração")
+    if foro == "jf_fazenda" and any(ym(j) > max(ym(c), (2021, 12)) for *_, c, j in pares):
+        avisar("de dezembro de 2021 a agosto de 2025, a Selic corre desde o início da correção, ainda que os juros só comecem depois, porque a Emenda n.º 113/2021 e o Manual de Cálculos a tomam por índice único; nesse trecho, a data do início dos juros não muda a conta, e a Fazenda pode alegar que não havia mora antes dela")
+    if foro == "tjpr" and CONTAGEM_PR == "meses_cheios" and any(k in T1368 and c and j and c < j < B and j.day > 1 for k, _, _, c, j in pares):
+        avisar("em meses cheios, os dias do mês em que os juros começam, anteriores ao começo deles, ficam sem índice, porque a contadoria corrige até o mês anterior e a Selic só corre desde o início dos juros; a contagem por dia os inclui, e a nota mostra quanto ela daria")
+    if foro == "tjpr" and CONTAGEM_PR == "meses_cheios" and corte >= B and any(k in T1368 and c and j and j < B for k, _, _, c, j in pares):
+        avisar("em meses cheios, o IPCA de agosto de 2024 entra inteiro ao lado de 29 dias da Selic do mesmo mês; como ele foi de -0,02%, o efeito é de dois centésimos de por cento a menos para o credor, e a contagem por dia não tem essa sobreposição")
     # trava: o total tem de sair das parcelas exibidas
     ver = round(sum(l["total"] for i in res["verbas"] for l in i["linhas"]), 2)
     if ver != soma:

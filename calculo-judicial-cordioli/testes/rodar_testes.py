@@ -356,6 +356,64 @@ def ataques(tmp):
         erros.append("ataque, Justiça Federal: os juros anteriores à correção foram ignorados")
 
 
+def ataques_externos(tmp):
+    """Auditoria externa de 28/12/2026: o que ela achou e foi corrigido, e os dois pontos em que a conta estava certa."""
+    dados, mao = os.path.join(AQUI, "dados"), os.path.join(AQUI, "dados_de_mao")
+    verba = lambda v, d, corr="nenhum", jur="nenhum", nome="X", **k: {"nome": nome, "parcelas": [{"data": d, "valor": v}], "inicio_correcao": corr, "inicio_juros": jur, **k}
+    mensal = lambda **k: {"nome": "M", "mensal": {"inicio": "2024-01", "fim": "2024-02", "valor": 10, **k}, "inicio_correcao": "nenhum", "inicio_juros": "nenhum"}
+    pago = lambda v, d, **k: [{"data": d, "valor": v, "garantia": False, "descricao": "Pagamento", **k}]
+    base = {"foro": "tjrs", "leitura": "um_por_cento", "corte": "2024-06-30", "pasta_series": mao}
+    for nome, muda in {"dia que não é número": {"verbas": [mensal(dia=True)]}, "ano da prestação mensal": {"verbas": [mensal(inicio="0001-01")]}, "honorários em lista vazia": {"verbas": [mensal()], "honorarios": []},
+                       "pagamentos fora de lista": {"verbas": [mensal()], "pagamentos": {}}, "valor entregue sem a data": {"verbas": [mensal()], "pagamentos": [{"data": "2024-03-01", "valor": 5, "garantia": True, "entrega": "", "valor_entregue": 5}]},
+                       "pagamento anterior a toda a dívida": {"verbas": [verba(8000, "2024-05-01", jur="2024-01-01")], "pagamentos": pago(3000, "2024-03-01")}}.items():
+        cod, r, _ = executar(tmp, {**base, **muda})
+        if cod != 2 or r is not None:
+            erros.append(f"ataque externo, {nome}: tinha de ser recusado, e o código foi {cod}")
+
+    def tem(nome, cfg, frase, quer=True):
+        _, r, txt = executar(tmp, cfg)
+        if not r or any(frase in a for a in r["avisos"]) != quer:
+            erros.append(f"ataque externo, {nome}: o aviso {'faltou' if quer else 'sobrou'} {txt[-200:] if not r else ''}")
+        return r or {}
+    # art. 523: a descrição do pagamento não o transforma em depósito em garantia, e o que abateu verba não intimada não se diz pago no prazo
+    a523 = {"art523": {"multa": True, "honorarios": True, "vencimento": "2024-06-20"}}
+    tem("descrição que parece garantia", {**base, **a523, "verbas": [verba(1000, "2024-05-31")], "pagamentos": pago(500, "2024-06-05", descricao="PIX entregue ao credor em 05/06")}, "de depósito em garantia", False)
+    r = tem("pagamento em verba não intimada", {**base, **a523, "verbas": [verba(1000, "2024-01-01", nome="A", intimada_523=False), verba(1000, "2024-05-31", nome="B")], "pagamentos": pago(1000, "2024-06-05")}, "abateram dívida que a intimação para pagar não alcançou")
+    if r.get("total") != 1200.0 or r["art523"]["pago_no_prazo"] != 0:
+        erros.append(f"ataque externo, verba não intimada: total {r.get('total')}, pago no prazo {r.get('art523')}")
+    # São Paulo: o total repete a planilha, e o aviso diz o dos dias que ela deixa de fora. No padrão, 2/31 da taxa de agosto de 2024
+    sp = {"foro": "tjsp", "corte": "2026-11-30", "pasta_series": dados, "ferramenta": os.path.join(dados, "tjsp_planilha_2026-12_recorte.xlsx")}
+    pl = c.TJSP(sp["ferramenta"])
+    for leit, j, fr in (("cc02", "2024-08-29", 2 / 31), ("selic_menos_correcao", "2024-08-01", 1.0), ("selic_menos_correcao", "2022-06-16", 15 / 30)):
+        r = tem(f"dias sem juros em São Paulo, {leit}, {j}", {**sp, "leitura": leit, "verbas": [verba(10000, "2022-01-10", "parcela", j)]}, "deixa dias sem juros")
+        d = D(2024, 8, 30) if leit == "cc02" else D.fromisoformat(j); l = r["verbas"][0]["linhas"][0]
+        quer = c.brl(round(l["total"] + l["corrigido"] * fr * pl.v("mes", d) / 100, 2))
+        if not any(f"para R$ {quer}, e o total" in a for a in r["avisos"]):
+            erros.append(f"ataque externo, dias sem juros em São Paulo, {leit}, {j}: o aviso tinha de dizer R$ {quer}")
+    tem("São Paulo sem dia perdido", {**sp, "leitura": "cc02", "verbas": [verba(10000, "2022-01-10", "parcela", "2024-09-01")]}, "deixa dias sem juros", False)
+    # avisos de leitura
+    tr = {"foro": "trabalho", "leitura": "padrao", "corte": "2026-11-30", "ajuizamento": "2021-01-05", "pasta_series": dados, "verbas": [verba(10000, "2020-03-01", "parcela", "parcela")]}
+    r = tem("Selic na base, trabalho", tr, "passaria de R$ 17.690,59 para R$ 18.456,06")
+    tem("deflação na subtração, trabalho", {**tr, "leitura": "selic_menos_ipca"}, "08/2024, 08/2025, 08/2026")
+    fz = {"foro": "jf_fazenda", "leitura": "manual", "corte": "2026-11-30", "pasta_series": dados, "natureza": "condenacao_em_geral", "requisitorio_expedido": False}
+    tem("Selic única contra a Fazenda", {**fz, "verbas": [verba(10000, "2022-01-10", "parcela", "2025-01-10")]}, "a Selic corre desde o início da correção")
+    tem("Selic única sem intervalo", {**fz, "verbas": [verba(10000, "2022-01-10", "parcela", "parcela")]}, "a Selic corre desde o início da correção", False)
+    pr = {"foro": "tjpr", "leitura": "tema1368", "corte": "2026-11-30", "pasta_series": dados, "verbas": [verba(10000, "2020-01-10", "parcela", "2022-06-25")]}
+    tem("dias sem índice no Paraná", pr, "ficam sem índice"); tem("agosto de 2024 no Paraná", pr, "entra inteiro ao lado de 29 dias"); tem("Paraná por dia", {**pr, "contagem": "por_dia"}, "em meses cheios", False)
+    # Justiça Federal, pagamento de agosto de 2024: a parte paga rende 1% no mês, e a que fica segue a conta sem pagamento, com a Selic verdadeira
+    jf = {"foro": "jf_civil", "leitura": "manual", "corte": "2024-09-30", "pasta_series": dados, "verbas": [verba(100000, "2024-01-10", "parcela", "parcela")]}
+    _, sem, _ = executar(tmp, jf); _, com, _ = executar(tmp, {**jf, "pagamentos": pago(0.01, "2024-08-15")})
+    if not 0 <= sem["condenacao"] - com["saldo_condenacao"] <= 0.03:
+        erros.append(f"Justiça Federal, saldo depois do pagamento de agosto de 2024: {sem['condenacao']} e {com['saldo_condenacao']}")
+    # deflação de 2% e inflação de 1,5%: a dívida inteira fica no nominal, e a metade que sobra do pagamento também, porque pagar não pode aumentar o que resta
+    baixa = os.path.join(tmp, "baixa"); os.makedirs(baixa)
+    json.dump([{"data": f"01/{m:02d}/2024", "valor": {2: "-2", 5: "1.5"}.get(m, "0")} for m in range(1, 7)], open(os.path.join(baixa, "serie_433.json"), "w"))
+    df = {**base, "pasta_series": baixa, "verbas": [verba(10000, "2024-01-01", "parcela")]}
+    _, sem, _ = executar(tmp, df); _, com, _ = executar(tmp, {**df, "pagamentos": pago(5000, "2024-03-31")})
+    if sem["condenacao"] != 10000 or com["saldo_condenacao"] != 5000:
+        erros.append(f"deflação com pagamento: {sem['condenacao']} e {com['saldo_condenacao']}")
+
+
 def ataques_ao_memorial(tmp):
     """O memorial só sai do resultado da mesma entrada, e o conferidor acha o valor trocado em qualquer lugar do cálculo."""
     from docx import Document
@@ -380,6 +438,21 @@ def ataques_ao_memorial(tmp):
     rodar("gerar_memorial.py", q); m = os.path.join(pasta, "memorial_de_calculo.docx"); z = os.path.join(pasta, "trocado.docx")
     if rodar("conferir_memorial.py", m, r)[0]:
         erros.append("ataque: o memorial certo foi acusado: " + rodar("conferir_memorial.py", m, r)[1]); return
+    # memorial íntegro que o conferidor recusava: OAB suplementar, colchete na transcrição do título e apêndice, o órgão; e 28 ressalvas
+    certo = {**MEMORIAL, "patrono": {**MEMORIAL["patrono"], "oab": "OAB/SC n.º 12.345-A"}, "criterio_transcricao": "Correção desde o laudo do evento [45], na forma da lei.",
+             "sintese": ["A autora operou o apêndice e pediu indenização [[titulo]]."], "ressalvas": [f"Ressalva {i}." for i in range(28)]}
+    executar(tmp, {**cfg, "memorial": certo}, "certo"); q2 = os.path.join(tmp, "livre", "certo"); g = rodar("gerar_memorial.py", os.path.join(q2, "caso.json"), "--sem-pdf")
+    cod, txt = rodar("conferir_memorial.py", os.path.join(q2, "memorial_de_calculo.docx"), os.path.join(q2, "resultado.json"))
+    if cod:
+        erros.append(f"ataque externo, memorial íntegro recusado: {g} {txt}")
+    elif not any(p.text.startswith("ab) ") for p in Document(os.path.join(q2, "memorial_de_calculo.docx")).paragraphs):
+        erros.append("ataque externo, alínea da vigésima oitava ressalva: tinha de ser ab)")
+    for nome, muda in (("data que não existe", {"data": "2026-02-30"}), ("credor sem objeto", {"credor": "Maria"})):
+        json.dump({**cfg, "memorial": {**MEMORIAL, **muda}}, open(q, "w", encoding="utf-8"), ensure_ascii=False)
+        cod, txt = rodar("gerar_memorial.py", q, "--sem-pdf")
+        if cod != 2 or "Traceback" in txt:
+            erros.append(f"ataque externo, memorial com {nome}: tinha de ser recusado, e o código foi {cod}")
+    json.dump(cfg, open(q, "w", encoding="utf-8"), ensure_ascii=False)
     so = os.path.join(tmp, "livre", "sem_caso"); os.makedirs(so, exist_ok=True)
     for f in (m, r):
         open(os.path.join(so, os.path.basename(f)), "wb").write(open(f, "rb").read())
@@ -400,6 +473,10 @@ def ataques_ao_memorial(tmp):
     alvo = next(p for p in d.paragraphs if "Pelos critérios" in p.text); ins = OxmlElement("w:ins"); r_ = OxmlElement("w:r"); t_ = OxmlElement("w:t"); t_.text = "R$ 99.999,99"; r_.append(t_); ins.append(r_); alvo._p.append(ins); d.save(z)
     if rodar("conferir_memorial.py", z, r)[0] != 1:
         erros.append("ataque, inserção com controle de alterações: o conferidor não viu")
+    for marca, texto in (("instrText", 'QUOTE "R$ 999.999,00"'), ("endnoteReference", None)):
+        d = Document(m); alvo = next(p for p in d.paragraphs if "Pelos critérios" in p.text); r_ = OxmlElement("w:r"); t_ = OxmlElement("w:" + marca); t_.text = texto; r_.append(t_); alvo._p.append(r_); d.save(z)
+        if rodar("conferir_memorial.py", z, r)[0] != 1:
+            erros.append(f"ataque externo, {marca}: o conferidor não viu")
     for nome, filtro, de, para in (("total na conclusão", lambda t: "Pelos critérios" in t, total, "999,99"), ("total no resumo", lambda t: t.strip() == total, total, "999,99"),
                                    ("base do art. 523", lambda t: "calculam-se, cada um" in t, "sobre R$", "sobre R$ 777,77 e R$"), ("valor da verba no item 7", lambda t: "A verba tem" in t, "no valor original de R$", "no valor original de R$ 123,45 ou R$"),
                                    ("processo do quadro", lambda t: MEMORIAL["processo"] in t, MEMORIAL["processo"], "2222222-22.2025.8.00.0000"),
@@ -522,6 +599,7 @@ def main():
         fichas()
         de_mao(novo)
         ataques(tmp)
+        ataques_externos(tmp)
         ataques_ao_memorial(tmp)
         if "--memorial" in sys.argv:
             indice_do_rs(tmp)

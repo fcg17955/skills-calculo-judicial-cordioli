@@ -54,9 +54,12 @@ def escondidos(d):
     partes = [("no corpo", d.element.body)] + [("no cabeçalho ou no rodapé", p._element) for s in d.sections for p in (s.header, s.first_page_header, s.footer, s.first_page_footer)]
     for onde, x in partes:
         for t, nome in (("ins", "inserção com controle de alterações"), ("del", "exclusão com controle de alterações"), ("moveFrom", "trecho movido com controle de alterações"), ("vanish", "texto oculto"),
-                        ("txbxContent", "caixa de texto"), ("sdt", "controle de conteúdo"), ("commentReference", "comentário"), ("footnoteReference", "nota de rodapé")):
+                        ("txbxContent", "caixa de texto"), ("sdt", "controle de conteúdo"), ("commentReference", "comentário"), ("footnoteReference", "nota de rodapé"),
+                        ("moveTo", "trecho movido com controle de alterações"), ("endnoteReference", "nota de fim")):
             if next(x.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}" + t), None) is not None:
                 achados.append(f"há {nome} {onde}: aceite ou recuse as alterações e tire o que não é do memorial")
+        if any((i.text or "").strip() != "PAGE" for i in x.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText")):
+            achados.append(f"há campo automático do Word {onde}, além do número da página: troque-o pelo texto")
     return sorted(set(achados))
 
 
@@ -204,18 +207,19 @@ def main():
 
     # 5. forma
     for rx, m in ((r"\[COMPLETAR\]", "há campo a completar"), (r"\[\[|\]\]", "há marca de citação não resolvida"),
-                  (r"\.json|\.py\b|[A-Z]:\\|_v\d\d", "há nome de arquivo interno ou de versão"), (r"(?i)\bap[êe]ndice", "há apêndice, que o memorial não traz")):
+                  (r"\.json|\.py\b|[A-Z]:\\|_v\d\d", "há nome de arquivo interno ou de versão"), (r"\b(?:[Aa]p[êe]ndice|AP[ÊE]NDICE) (?:[A-Z]|\d+|[IVX]+)\b", "há apêndice, que o memorial não traz")):
         if re.search(rx, tudo):
             e.append(m)
     k = max((i for i, p in enumerate(pars) if p == "REFERÊNCIAS"), default=None)
     if k is None:
         e.append("falta a lista de referências"); k = len(pars)
     lista = [int(x.group(1)) for p in pars[k:] if (x := re.match(r"\[(\d+)\]", p))]
-    corpo = "\n".join(pars[:k] + [c for t in tabs for l in t for c in l])
+    titulo = {t for o, t, tb in partes if tb is None and o.startswith("4 ") and t.startswith("“") and t.endswith("”")}       # a transcrição pode trazer colchetes do próprio título
+    corpo = "\n".join([p for p in pars[:k] if p not in titulo] + [c for t in tabs for l in t for c in l])
     cit = {int(x) for x in re.findall(r"\[(\d+)\]", corpo)}
     if lista != list(range(1, len(lista) + 1)) or cit != set(lista):
         e.append(f"citações e referências não coincidem: citadas {sorted(cit)}, listadas {lista}")
-    if not any(re.match(r"OAB/[A-Z]{2} n\.º [\d.]+$", p) for p in pars[:k]):
+    if not any(re.match(r"OAB/[A-Z]{2} n\.º [\d.]+(-[A-Z])?$", p) for p in pars[:k]):
         e.append('falta a assinatura do patrono na forma "OAB/UF n.º N.NNN"')
     if "Não é laudo pericial" not in tudo:
         e.append("falta o aviso de que o memorial não é laudo")
